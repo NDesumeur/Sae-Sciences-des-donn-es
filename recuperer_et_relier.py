@@ -187,20 +187,31 @@ def resumer_usagers(usagers, annee):
         "Num_Acc": usagers["Num_Acc"],
         # grav : 1 indemne, 2 tué, 3 hospitalisé, 4 blessé léger
         "grave": grav.isin([2, 3]),
+        "mortel": grav == 2,
         "pieton": catu == 3,
         # conducteur ou passager sans aucun équipement (ceinture, casque...)
         "sans_equipement": catu.isin([1, 2]) & (secu1 == 0),
+        # secu1 : -1 non renseigné, 8 impossible à déterminer
+        "concerne": catu.isin([1, 2]),
+        "equipe": catu.isin([1, 2]) & secu1.isin([1, 2, 3, 4, 5, 6, 7, 9]),
         "age": age,
     })
     resume = u.groupby("Num_Acc").agg(
         nb_usagers=("grave", "size"),
         grave=("grave", "max"),
+        mortel=("mortel", "max"),
         pieton=("pieton", "max"),
         sans_equipement=("sans_equipement", "max"),
+        nb_concernes=("concerne", "sum"),
+        nb_equipes=("equipe", "sum"),
         age_min=("age", "min"),
         age_max=("age", "max"),
     ).reset_index()
-    for col in ["grave", "pieton", "sans_equipement"]:
+    # tous équipés = au moins un conducteur ou passager, et tous notés avec un équipement.
+    # Ni "sans_equipement" ni "tous_equipes" -> on ne sait pas.
+    resume["tous_equipes"] = (resume["nb_concernes"] > 0) & (resume["nb_equipes"] == resume["nb_concernes"])
+    resume = resume.drop(columns=["nb_concernes", "nb_equipes"])
+    for col in ["grave", "mortel", "pieton", "sans_equipement", "tous_equipes"]:
         resume[col] = resume[col].astype(int)
     return resume
 

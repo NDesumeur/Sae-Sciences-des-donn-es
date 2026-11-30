@@ -35,7 +35,7 @@ LONG_MIN, LONG_MAX = -5.5, 10.0
 COLONNES_A_SUPPRIMER = ["vent_ms", "humidite_pct", "nb_stations"]
 
 # Variables connues seulement après l'accident (voir la partie E).
-VARIABLES_APRES_ACCIDENT = ["nb_usagers", "pieton", "sans_equipement", "age_min", "age_max"]
+VARIABLES_APRES_ACCIDENT = ["nb_usagers", "pieton", "sans_equipement", "tous_equipes", "age_min", "age_max"]
 
 
 # ---- Petites fonctions d'affichage ----
@@ -164,7 +164,8 @@ def choisir_variables(df):
     #   - pour comprendre ce qui rend un accident grave -> on peut les garder
     # Elles restent donc dans le fichier propre. À la modélisation, on testera le modèle
     # avec et sans elles. La liste ci-dessous est la version « sans ».
-    inutiles = ["Num_Acc", "grave", "hrmn", "heure_utc", "com", "dep", "lat", "long"]
+    # "mortel" est une autre forme de la réponse : le modèle ne doit jamais le voir
+    inutiles = ["Num_Acc", "grave", "mortel", "hrmn", "heure_utc", "com", "dep", "lat", "long"]
     modele = [c for c in df.columns if c not in inutiles + VARIABLES_APRES_ACCIDENT]
     print(f"   Variables à écarter (connues après l'accident) : {', '.join(VARIABLES_APRES_ACCIDENT)}")
     print(f"   Variables candidates pour le modèle ({len(modele)}, choix final plus tard) : {', '.join(modele)}")
