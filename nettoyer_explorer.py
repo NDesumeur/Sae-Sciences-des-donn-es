@@ -21,6 +21,9 @@ FICHIER_SORTIE = "accidents_propres.csv"
 # Dans les fichiers BAAC, -1 veut dire "non renseigné".
 COLONNES_CODES = ["lum", "int", "atm", "col", "surf", "plan", "prof", "infra", "situ"]
 
+# Les modèles apprennent jusqu'à cette année ; la suite sert à les tester.
+DERNIERE_ANNEE_APPRENTISSAGE = 2022
+
 # Vitesses maximales autorisées qui existent vraiment sur les routes françaises.
 VITESSES_VALIDES = list(range(10, 131, 10))
 
@@ -100,13 +103,15 @@ def nettoyer(df):
     vma_fausse = df["vma"].notna() & ~df["vma"].isin(VITESSES_VALIDES)
     df.loc[vma_fausse, "vma"] = np.nan
     # Âge : au-dessus de 100 ans = erreur de saisie.
+    ages_faux = int(((df["age_min"] > AGE_MAX_VALIDE) | (df["age_max"] > AGE_MAX_VALIDE)).sum())
     for col in ["age_min", "age_max"]:
         df.loc[df[col] > AGE_MAX_VALIDE, col] = np.nan
     # Coordonnées GPS : en dehors de la métropole = fausses.
     hors_france = ~df["lat"].between(LAT_MIN, LAT_MAX) | ~df["long"].between(LONG_MIN, LONG_MAX)
+    hors_france &= df["lat"].notna() | df["long"].notna()  # une case déjà vide n'est pas une erreur
     df.loc[hors_france, ["lat", "long"]] = np.nan
     print(f"   4. Valeurs aberrantes mises à vide : vitesse {vma_fausse.sum()}, "
-          f"âge {int((df['age_min'].isna() | df['age_max'].isna()).sum())} lignes, "
+          f"âge {ages_faux} lignes, "
           f"coordonnées {hors_france.sum()}")
 
     # 5. Remplir les cases vides restantes
@@ -117,12 +122,15 @@ def nettoyer(df):
     # Les coordonnées GPS restent vides : on ne s'en sert pas pour le modèle.
     vides = df[COLONNES_CODES + ["vma", "nbv", "age_min", "age_max"]].isna().sum()
     print("   5. Cases vides remplies : " + ", ".join(f"{c} {n}" for c, n in vides[vides > 0].items()))
+    # Ces valeurs sont calculées sur les seules années d'apprentissage : le modèle ne doit rien
+    # tirer des années qui servent à le tester.
+    reference = df[df["an"] <= DERNIERE_ANNEE_APPRENTISSAGE]
     for col in COLONNES_CODES:
-        df[col] = df[col].fillna(df[col].mode()[0])
-    df["vma"] = df["vma"].fillna(df.groupby("catr")["vma"].transform("median"))
-    df["vma"] = df["vma"].fillna(df["vma"].median())
+        df[col] = df[col].fillna(reference[col].mode()[0])
+    df["vma"] = df["vma"].fillna(df["catr"].map(reference.groupby("catr")["vma"].median()))
+    df["vma"] = df["vma"].fillna(reference["vma"].median())
     for col in ["nbv", "age_min", "age_max"]:
-        df[col] = df[col].fillna(df[col].median())
+        df[col] = df[col].fillna(reference[col].median())
     # Les cases vides avaient transformé ces colonnes en décimaux (1.0) : retour aux entiers
     entiers = COLONNES_CODES + ["vma", "nbv", "age_min", "age_max"]
     df[entiers] = df[entiers].astype(int)
@@ -154,23 +162,16 @@ def explorer(df):
         print(f"      {valeur} : {n} accidents ({n / len(df) * 100:.1f} %)")
 
 
-# ---- E. CHOIX DES VARIABLES POUR LE MODÈLE ----
+# ---- E. VARIABLES CONNUES APRÈS L'ACCIDENT ----
 
-def choisir_variables(df):
-    titre("E. VARIABLES POUR LE MODÈLE")
+def signaler_variables_apres():
+    titre("E. VARIABLES CONNUES APRÈS L'ACCIDENT")
     # Les variables tirées du fichier « usagers » décrivent les victimes (nombre de personnes,
-    # piéton, âge, équipement) : on ne les connaît qu'APRÈS l'accident.
-    #   - pour prédire la gravité dès l'accident -> il faut les écarter
-    #   - pour comprendre ce qui rend un accident grave -> on peut les garder
-    # Elles restent donc dans le fichier propre. À la modélisation, on testera le modèle
-    # avec et sans elles. La liste ci-dessous est la version « sans ».
-    # "mortel" est une autre forme de la réponse : le modèle ne doit jamais le voir
-    inutiles = ["Num_Acc", "grave", "mortel", "hrmn", "heure_utc", "com", "dep", "lat", "long"]
-    modele = [c for c in df.columns if c not in inutiles + VARIABLES_APRES_ACCIDENT]
-    print(f"   Variables à écarter (connues après l'accident) : {', '.join(VARIABLES_APRES_ACCIDENT)}")
-    print(f"   Variables candidates pour le modèle ({len(modele)}, choix final plus tard) : {', '.join(modele)}")
-    print("   (« dep » est écartée ici car trop de valeurs différentes : à voir lors de la modélisation)")
-    return modele
+    # piéton, âge, équipement) : on ne les connaît qu'APRÈS l'accident. Elles restent dans le
+    # fichier propre pour l'analyse, mais les modèles ne les reçoivent jamais. "mortel" est une
+    # autre forme de la réponse : il est interdit aussi.
+    print(f"   À ne pas donner aux modèles : {', '.join(VARIABLES_APRES_ACCIDENT)}, mortel")
+    print("   Le choix des informations données aux modèles est fait dans modeliser.py.")
 
 
 # ---- PROGRAMME PRINCIPAL ----
@@ -183,7 +184,7 @@ def main():
     apercu_brut(df)
     df = nettoyer(df)
     explorer(df)
-    choisir_variables(df)
+    signaler_variables_apres()
 
     titre("F. SAUVEGARDE")
     df.to_csv(FICHIER_SORTIE, sep=";", index=False)

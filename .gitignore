@@ -1,0 +1,4 @@
+# téléchargements bruts (plusieurs Go) et fichiers refaits par les programmes
+donnees/
+graphiques/
+__pycache__/
