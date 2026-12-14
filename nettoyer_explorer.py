@@ -6,6 +6,9 @@ Lit accidents_meteo_2019_2024.csv, affiche un aperçu des données, les nettoie
 (lignes sans météo, codes -1, valeurs aberrantes, cases vides), regarde la
 répartition de "grave" et enregistre accidents_propres.csv.
 
+LES ANNÉES : 2019-2022 servent à apprendre, 2023 à choisir les réglages, 2024 au test final. Les
+valeurs utilisées pour remplir les cases vides sont calculées sur 2019-2022 seulement.
+
 Lancement : python nettoyer_explorer.py   (après recuperer_et_relier.py)
 """
 

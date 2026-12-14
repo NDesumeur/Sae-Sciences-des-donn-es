@@ -5,6 +5,9 @@ SAÉ Sciences des données - Auteur : Nolan Desumeur
 Fait des graphiques dans le dossier graphiques/ et classe les variables selon
 ce qu'elles apprennent sur la gravité d'un accident.
 
+Ce programme DÉCRIT les données de 2019 à 2024 (comptages et pourcentages). Il n'entraîne aucun
+modèle : le découpage apprentissage (2019-2022) / choix (2023) / test (2024) est dans modeliser.py.
+
 Lancement : python analyser_visualiser.py   (après nettoyer_explorer.py)
 Installation : pip install pandas matplotlib
 """
@@ -45,6 +48,7 @@ plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False,
 
 
 def enregistrer(nom):
+    """Met en page le graphique en cours et l'enregistre dans le dossier graphiques/."""
     plt.tight_layout()
     plt.savefig(os.path.join(DOSSIER, nom), dpi=150)
     plt.close()
@@ -80,6 +84,7 @@ def quatre_cas(df, a, b, noms, titre, fichier, non_a=None):
 
 
 def graphiques_comptage(complet):
+    """Compte les accidents (par année, mois, heure...), sur le fichier complet."""
     annees = complet["an"].nunique()
     par_mois = complet["mois"].value_counts().sort_index() / annees
     fig, ax = plt.subplots(figsize=(9, 4.5))
@@ -123,6 +128,7 @@ def utilite(categories, grave):
 
 
 def graphique_utilite(scores):
+    """Classe les variables de la plus utile à la moins utile."""
     couleurs = [SECOND if v in APRES_ACCIDENT else PRINCIPAL for v in scores.index]
     fig, ax = plt.subplots(figsize=(9, 9))
     dessin = ax.barh([NOMS_VARIABLES.get(v, v) for v in scores.index], scores.values, color=couleurs)
@@ -178,6 +184,7 @@ def tableau_couleurs(ax, tableau, titre, texte):
 
 
 def graphique_route_luminosite(df):
+    """Part de graves selon le type de route et la luminosité."""
     routes = {1: "Autoroute", 2: "Nationale", 3: "Départementale", 4: "Communale"}
     lumieres = {1: "Jour", 2: "Aube /\ncrépuscule", 3: "Nuit sans\néclairage", 5: "Nuit\néclairée"}
     tableau = df.pivot_table(index="catr", columns="lum", values="grave", aggfunc="mean")
@@ -188,6 +195,7 @@ def graphique_route_luminosite(df):
 
 
 def graphique_jour_heure(df):
+    """Part de graves selon le jour de la semaine et l'heure."""
     tableau = df.pivot_table(index="jour_semaine", columns="heure", values="grave", aggfunc="mean") * 100
     tableau.index = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
     fig, ax = plt.subplots(figsize=(10, 4.5))
@@ -197,6 +205,7 @@ def graphique_jour_heure(df):
 
 
 def liste_facteurs(df):
+    """Les facteurs étudiés : pour chacun, quels accidents sont concernés."""
     return {
         "Sans équipement de sécurité": df["sans_equipement"] == 1,
         "Nuit sans éclairage": df["lum"] == 3,
@@ -238,6 +247,7 @@ def graphique_facteurs(df, cible="grave", nom_cible="graves", fichier="9_facteur
 
 
 def graphique_carte(df):
+    """Carte de la part d'accidents graves."""
     points = df.dropna(subset=["lat", "long"])
     fig, ax = plt.subplots(figsize=(8, 7))
     # mincnt : on ne colore pas les cases avec trop peu d'accidents pour être fiables
@@ -283,6 +293,7 @@ def graphique_conditions_egales(df):
 
 
 def graphique_route_vitesse(df):
+    """Part de graves selon le type de route et la vitesse autorisée."""
     vitesses = [30, 50, 70, 80, 90, 110, 130]
     d = df[df["catr"].isin(list(ROUTES)) & df["vma"].isin(vitesses)]
     g = d.groupby(["catr", "vma"])["grave"].agg(["mean", "size"])
@@ -361,6 +372,7 @@ def graphique_niveaux(df):
 
 
 def main():
+    """Lit les données puis fabrique tous les graphiques, un par un."""
     print("Script écrit par Nolan Desumeur")
     os.makedirs(DOSSIER, exist_ok=True)
     df = pd.read_csv(FICHIER_PROPRE, sep=";", dtype={"Num_Acc": str, "dep": str, "com": str})

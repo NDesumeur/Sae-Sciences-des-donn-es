@@ -8,6 +8,9 @@ SAÉ Sciences des données - Auteur : Nolan Desumeur
 - convertit l'heure de l'accident en UTC et ajoute la météo correspondante
 - enregistre le résultat dans accidents_meteo_2019_2024.csv
 
+Les 6 années sont récupérées ici. Leur rôle vient plus tard : 2019-2022 pour apprendre, 2023 pour
+choisir les réglages, 2024 pour le test final.
+
 Lancement : python recuperer_et_relier.py   (pip install pandas requests numpy)
 Le premier lancement est long (beaucoup de fichiers météo). Les fichiers déjà
 téléchargés sont gardés, on peut donc relancer si ça s'arrête.
