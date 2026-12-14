@@ -8,18 +8,14 @@ import regression as r
 
 # ---- ONGLET « COMMENCER ICI » : (titre, [(mot en gras ou "", explication)]) ----
 GUIDE = [
-    ("À quoi sert cette application ?", [
-        ("", "On a réuni les accidents de la route de France métropolitaine de 2019 à 2024. L'application entraîne "
-             "des modèles (de petites « intelligences artificielles ») à deviner si un accident est grave, puis "
-             "mesure s'ils devinent bien. Aucune connaissance en informatique n'est nécessaire."),
+    ("L'application", [
+        ("", "Elle entraîne des modèles à estimer la gravité des accidents de la route (France métropolitaine, 2019 "
+             "à 2024), puis mesure leurs résultats."),
     ]),
-    ("Les 3 périodes : 2019-2022, 2023 et 2024", [
-        ("2019 à 2022 : apprendre", "le modèle voit environ 196 000 accidents AVEC leur gravité réelle, comme quand on "
-                                    "révise avec un corrigé."),
-        ("2023 : l'examen blanc", "environ 51 600 accidents qu'il n'a pas vus. On compare ses réponses à la réalité et "
-                                  "on CHOISIT les informations et les réglages qui marchent le mieux."),
-        ("2024 : le vrai examen", "environ 51 000 accidents mis de côté depuis le début. Rien n'a été choisi avec : "
-                                  "c'est le résultat le plus honnête. On ne change plus rien après."),
+    ("Les 3 périodes", [
+        ("2019 à 2022", "apprentissage : le modèle voit environ 196 000 accidents avec leur gravité réelle."),
+        ("2023", "choix des informations et des réglages, sur environ 51 600 accidents qu'il n'a pas vus."),
+        ("2024", "test final, sur environ 51 000 accidents qui n'ont servi à aucun choix."),
     ]),
     ("Deux façons de poser la question", [
         ("Grave ou pas (classification)", "le modèle répond par une probabilité d'accident grave. Grave = au moins "
@@ -27,20 +23,13 @@ GUIDE = [
         ("Score de 0 à 2 (régression)", "le modèle répond par une note : 0 = ni tué ni hospitalisé, 1 = "
                                         "hospitalisé, 2 = tué. Cela garde la différence entre blessé et tué."),
     ]),
-    ("Votre première démonstration (1 minute)", [
-        ("Étape 1", "ouvrez l'onglet « Grave ou pas » et cliquez sur « Lancer les modèles », sans rien changer."),
-        ("Étape 2", "en haut, comparez la colonne « Réalité » avec ce que les modèles annoncent."),
-        ("Étape 3", "en bas, lisez les grands chiffres, puis le tableau (la ligne verte est le meilleur modèle)."),
-        ("Étape 4", "cliquez sur « Voir les graphiques »."),
-        ("Étape 5", "faites pareil dans l'onglet « Score de 0 à 2 »."),
-        ("Étape 6", "ouvrez « Test final 2024 » pour voir ce que valent les modèles sur une année neuve."),
-        ("Étape 7", "ouvrez « Bilan » : toutes les méthodes notées dans un seul tableau."),
-    ]),
-    ("Pour essayer par vous-même", [
-        ("", "Changez une seule chose à la fois (une information décochée, un réglage), relancez, et comparez la "
-             "nouvelle ligne avec la précédente : les tableaux gardent tous les lancements."),
-        ("", "Laissez la souris immobile sur un bouton, une case ou un titre de colonne : une explication apparaît."),
-        ("", "Pour revenir au point de départ : « Meilleurs réglages » et « Les 9 »."),
+    ("Utilisation", [
+        ("1", "onglet « Grave ou pas » : « Lancer les modèles »."),
+        ("2", "comparer la colonne « Réalité » avec les réponses des modèles."),
+        ("3", "lire les chiffres et le tableau (ligne verte : meilleur modèle), puis « Voir les graphiques »."),
+        ("4", "même chose dans « Score de 0 à 2 »."),
+        ("5", "« Test final 2024 » puis « Bilan »."),
+        ("", "Une explication apparaît en laissant la souris sur un bouton, une case ou un titre de colonne."),
     ]),
 ]
 
@@ -133,18 +122,6 @@ PARTIES = [
         ("Pourquoi pas de score proche de 2 ?", "Un tué reste rare (6 % des accidents) et imprévisible avec ces "
                                                 "informations : le modèle annonce prudemment un score intermédiaire. "
                                                 "Ce score sert à classer les accidents, pas à annoncer un décès."),
-    ]),
-    ("Questions qu'on peut nous poser", [
-        ("Pourquoi deux méthodes ?", "La classification répond à une question simple (grave ou pas). La régression "
-                                     "garde la gradation entre blessé hospitalisé et tué."),
-        ("Pourquoi ne pas mélanger les années ?", "En situation réelle, on apprend sur le passé pour prévoir la "
-                                                  "suite. Le découpage suit le temps."),
-        ("Pourquoi l'apprentissage est-il si rapide ?", "Environ 200 000 accidents et 9 informations, c'est petit "
-                                                        "pour un ordinateur, et les modèles sont simples."),
-        ("Le modèle peut-il « tricher » ?", "Les informations connues après l'accident lui sont interdites, et le "
-                                            "programme s'arrête si on essaie de les lui donner."),
-        ("Peut-on s'en servir pour envoyer les secours ?", "Non : trop d'accidents graves sont manqués. C'est une "
-                                                           "estimation du risque."),
     ]),
     ("Limites", [
         ("", "L'année 2023 a servi à choisir les informations et les réglages : ses scores sont un peu optimistes. "

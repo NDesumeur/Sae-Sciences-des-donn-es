@@ -92,10 +92,8 @@ CLASSIFICATION = {
     "meilleurs": {"seuil": 50, "c": m.C_LOGISTIQUE, "profondeur": m.PROFONDEUR_ARBRE, "minimum": m.MINIMUM_FEUILLE,
                   "foret_arbres": m.FORET_ARBRES, "foret_minimum": m.FORET_MINIMUM},
     "base": {"seuil": 50, "c": 1.0, "profondeur": 0, "minimum": 1, "foret_arbres": 100, "foret_minimum": 1},
-    "question": "La question : cet accident est-il grave (au moins un tué ou un hospitalisé) ?",
-    "consignes": "1. Cliquez sur « Lancer les modèles » (les choix proposés sont les bons).   "
-                 "2. Comparez « Réalité » avec les pourcentages : c'est la probabilité « grave » donnée par chaque "
-                 "modèle.   3. Lisez les grands chiffres et le tableau en bas.",
+    "question": "Cet accident est-il grave (au moins un tué ou un hospitalisé) ?",
+    "consignes": "Les pourcentages sont la probabilité « grave » donnée par chaque modèle.",
     "apercu": ["Réalité", "Régression", "Arbre", "Forêt"],
     "largeurs_apercu": [110, 80, 55, 55],
     "colonnes": ["Modèle", "Informations", "Réglages", "Seuil", "Bonnes rép.", "Graves repérés", "Alertes justes",
@@ -111,9 +109,8 @@ REGRESSION = {
     "meilleurs": {"alpha": r.ALPHA_LINEAIRE, "profondeur": r.PROFONDEUR_ARBRE, "minimum": r.MINIMUM_FEUILLE,
                   "foret_arbres": r.FORET_ARBRES, "foret_minimum": r.FORET_MINIMUM},
     "base": {"alpha": 1.0, "profondeur": 0, "minimum": 1, "foret_arbres": 100, "foret_minimum": 1},
-    "question": "La question : à quel point est-il grave ? 0 = ni tué ni hospitalisé, 1 = hospitalisé, 2 = tué.",
-    "consignes": "1. Cliquez sur « Lancer les modèles ».   2. Comparez « Réalité » avec les scores : plus le score "
-                 "est haut, plus le modèle juge l'accident dangereux.   3. Lisez les grands chiffres et le tableau en bas.",
+    "question": "À quel point est-il grave ? 0 = ni tué ni hospitalisé, 1 = hospitalisé, 2 = tué.",
+    "consignes": "Plus la note est haute, plus le modèle juge l'accident dangereux.",
     "apercu": ["Réalité", "Linéaire", "Arbre", "Forêt"],
     "largeurs_apercu": [130, 110, 110, 110],
     "colonnes": ["Modèle", "Informations", "Réglages", "Mortels retrouvés", "Expliqué (R²)", "Erreur (RMSE)",
@@ -485,10 +482,9 @@ class TestFinal:
         self.test = appli.df[appli.df["an"] == test_final.ANNEE_TEST]
         cadre = ttk.Frame(parent, padding=(12, 4))
         cadre.pack(fill="both", expand=True)
-        paragraphe(cadre, "Le vrai examen : que valent les modèles sur une année complètement neuve ?", gras=True)
-        paragraphe(cadre, "2019 à 2022 : les modèles apprennent.   2023 : on a choisi avec elle les informations et les "
-                          f"réglages.   {test_final.ANNEE_TEST} ({len(self.test)} accidents) : mise de côté, elle n'a "
-                          "servi à aucun choix. On applique les modèles tels quels et on ne change plus rien ensuite.")
+        paragraphe(cadre, "Résultats sur 2024", gras=True)
+        paragraphe(cadre, "Apprentissage : 2019 à 2022.   Choix des réglages : 2023.   Test : "
+                          f"{test_final.ANNEE_TEST} ({len(self.test)} accidents), qui n'a servi à aucun choix.")
         self.bouton = bouton_principal(cadre, "▶  Lancer le test final", self.lancer)
         self.bouton.pack(anchor="w", pady=2)
         Bulle(self.bouton, "Entraîne les modèles retenus sur 2019-2022 et les teste sur 2024, puis sur 2023.")
@@ -558,7 +554,7 @@ class Bilan:
         self.test = appli.df[appli.df["an"] == test_final.ANNEE_TEST]
         cadre = ttk.Frame(parent, padding=(12, 4))
         cadre.pack(fill="both", expand=True)
-        paragraphe(cadre, "Quelle méthode est la meilleure ?", gras=True)
+        paragraphe(cadre, "Comparaison de toutes les méthodes", gras=True)
         paragraphe(cadre, "Résultats sur 5 : mesurés sur 2024 (5 = le meilleur, 0 = pas mieux que sans modèle).   "
                           "Simplicité sur 5 : notre jugement.   Rapidité sur 5 : temps mesuré.\n"
                           "Note sur 20 = 2 x Résultats + Simplicité + Rapidité. La colonne « Mesure » donne la valeur "

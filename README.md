@@ -33,7 +33,7 @@ Les programmes, dans l'ordre du projet. Ils se lancent depuis le dossier du dép
 | `regler.py` | Cherche les meilleurs réglages de la classification | une dizaine de minutes ou plus |
 | `regression.py` | Régression (score de 0 à 2) sur 2023 ; `python regression.py regler` cherche ses réglages | environ une minute, plus long pour les réglages |
 | `test_final.py` | Test final sur 2024 | quelques secondes |
-| `bilan.py` | Note toutes les méthodes dans un tableau et montre où la forêt se trompe | environ une minute |
+| `bilan.py` | Note toutes les méthodes dans un tableau compare les deux études (ajouter « mortel » ne dégrade pas la prévision de « grave ») et montre où la forêt se trompe | environ une minute |
 | `application.py` | Essayer les modèles et leurs réglages dans une fenêtre | |
 
 `calculs.py` (calculs de l'application), `aide.py` (tous ses textes) et `graphiques_appli.py` (ses

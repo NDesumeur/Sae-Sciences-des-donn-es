@@ -18,6 +18,9 @@ Lancement : python bilan.py
 
 import time
 
+import numpy as np
+from sklearn.metrics import roc_auc_score
+
 import modeliser
 import regression
 import test_final
@@ -34,6 +37,12 @@ PALIERS = [(1, 5), (3, 4), (10, 3), (60, 2)]
 
 # Les types de route regardés dans l'analyse des erreurs (codes BAAC de la colonne catr)
 ROUTES = [("Autoroute", [1]), ("Nationale", [2]), ("Départementale", [3]), ("Communale", [4])]
+
+
+# Les méthodes qui se correspondent d'une étude à l'autre : (nom court, étude 1, étude 2)
+PAIRES = [("Linéaire", "Régression logistique", "Régression linéaire"),
+          ("Arbre", "Arbre de décision", "Arbre de régression"),
+          ("Forêt", "Forêt aléatoire", "Forêt de régression")]
 
 
 def note_rapidite(secondes):
@@ -90,6 +99,30 @@ def analyser_erreurs(apprentissage, test):
     return cas, routes
 
 
+def comparer_etudes(apprentissage, donnees):
+    """Ajouter « mortel » abîme-t-il la prévision de « grave » ?
+
+    Étude 1 : le modèle apprend « grave ou pas ». Étude 2 : il apprend la note 0, 1, 2.
+    Pour comparer à armes égales, les deux signalent le MÊME NOMBRE d'accidents : ceux que l'étude 1
+    annonce « grave » (probabilité d'au moins 50 %) et, pour l'étude 2, les mieux notés.
+    Rend une ligne par paire de méthodes et par étude.
+    """
+    variables = modeliser.ESSENTIEL
+    probas = modeliser.entrainer_sur(apprentissage, donnees, variables)[1]
+    notes = regression.entrainer_sur(apprentissage, donnees, variables)[1]
+    grave, mortel = donnees["grave"].to_numpy(), donnees["mortel"].to_numpy()
+    lignes = []
+    for famille, etude1, etude2 in PAIRES:
+        nombre = int((probas[etude1] >= 0.5).sum())
+        for etude, valeurs in [("grave ou pas", probas[etude1]), ("note 0 à 2", notes[etude2])]:
+            signales = np.argsort(-valeurs, kind="stable")[:nombre]
+            lignes.append({"méthode": famille, "étude": etude, "AUC grave": roc_auc_score(grave, valeurs),
+                           "graves repérés": grave[signales].sum() / grave.sum(),
+                           "alertes justes": grave[signales].mean(),
+                           "AUC mortel": roc_auc_score(mortel, valeurs)})
+    return lignes
+
+
 def tableau_texte(lignes):
     """Le tableau prêt à afficher : une liste de lignes de texte, la première étant les titres."""
     def virgule(valeur, decimales):
@@ -114,6 +147,12 @@ def main():
     titre("BILAN DE TOUTES LES MÉTHODES (AUC : plus haut = mieux ; RMSE : plus bas = mieux)")
     for ligne in tableau_texte(evaluer(apprentissage, validation, test)):
         print(f"{ligne[0]:<13} {ligne[1]:<23} " + " ".join(f"{c:>13}" for c in ligne[2:]))
+
+    for annee, donnees in [(modeliser.ANNEE_VALIDATION, validation), (test_final.ANNEE_TEST, test)]:
+        titre(f"AJOUTER « MORTEL » CHANGE-T-IL LA PRÉVISION DE « GRAVE » ? ({annee})")
+        for x in comparer_etudes(apprentissage, donnees):
+            print(f"   {x['méthode']:<9} {x['étude']:<13} AUC grave {x['AUC grave']:.3f} | repérés "
+                  f"{x['graves repérés']:.1%} | justes {x['alertes justes']:.1%} | AUC mortel {x['AUC mortel']:.3f}")
 
     cas, routes = analyser_erreurs(apprentissage, test)
     titre("OÙ LA FORÊT SE TROMPE-T-ELLE ? (2024)")
